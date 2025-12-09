@@ -1,0 +1,149 @@
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3><i class="fas fa-book"></i> Seshat</h3>
+            <p>Tu biblioteca personal multimedia</p>
+            <p class="footer-description">
+                Gestiona tus libros, películas, series y música en un solo lugar.
+            </p>
+        </div>
+        
+        <div class="footer-section">
+            <h4>Enlaces Rápidos</h4>
+            <ul>
+                <li><a href="{{ url_for('index') }}">Inicio</a></li>
+                {% if current_user.is_authenticated %}
+                    <li><a href="{{ url_for('library.dashboard') }}">Biblioteca</a></li>
+                    <li><a href="{{ url_for('library.add_item') }}">Añadir Elemento</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('auth.login') }}">Iniciar Sesión</a></li>
+                    <li><a href="{{ url_for('auth.register') }}">Registrarse</a></li>
+                {% endif %}
+            </ul>
+        </div>
+        
+        <div class="footer-section">
+            <h4>Categorías</h4>
+            <ul>
+                <li><a href="{{ url_for('library.category_view', category='books') }}">Libros</a></li>
+                <li><a href="{{ url_for('library.category_view', category='movies') }}">Películas</a></li>
+                <li><a href="{{ url_for('library.category_view', category='series') }}">Series</a></li>
+                <li><a href="{{ url_for('library.category_view', category='music') }}">Música</a></li>
+            </ul>
+        </div>
+        
+        <div class="footer-section">
+            <h4>Contacto</h4>
+            <p>¿Tienes preguntas o sugerencias?</p>
+            <p>Email: soporte@seshat.com</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer-bottom">
+        <p>&copy; 2024 Seshat - Biblioteca Personal. Todos los derechos reservados.</p>
+    </div>
+</footer>
+
+<style>
+footer {
+    background: #2d3748;
+    color: #cbd5e0;
+    padding: 3rem 2rem 1rem;
+    margin-top: auto;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.footer-section h3 {
+    color: white;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.footer-section h4 {
+    color: white;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+.footer-description {
+    margin-top: 1rem;
+    line-height: 1.6;
+}
+
+.footer-section ul {
+    list-style: none;
+}
+
+.footer-section ul li {
+    margin-bottom: 0.8rem;
+}
+
+.footer-section a {
+    color: #cbd5e0;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.footer-section a:hover {
+    color: #667eea;
+}
+
+.social-links {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.social-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: #4a5568;
+    border-radius: 50%;
+    color: white;
+    font-size: 1rem;
+    transition: all 0.3s;
+}
+
+.social-links a:hover {
+    background: #667eea;
+    transform: translateY(-3px);
+}
+
+.footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-top: 2rem;
+    border-top: 1px solid #4a5568;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #a0aec0;
+}
+
+@media (max-width: 768px) {
+    .footer-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    
+    .social-links {
+        justify-content: center;
+    }
+}
+</style>

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="add-item-container">
+    <div class="add-item-header">
+        <h1><i class="fas fa-book"></i> Seshat</h1>
+        <h2>Añadir elemento a la biblioteca</h2>
+    </div>
+    
+    <div class="add-item-card">
+        <div class="item-type-selector">
+            <button type="button" class="type-option active" data-type="book">
+                <i class="fas fa-book"></i> Libro
+            </button>
+            <button type="button" class="type-option" data-type="movie">
+                <i class="fas fa-film"></i> Película
+            </button>
+            <button type="button" class="type-option" data-type="series">
+                <i class="fas fa-tv"></i> Serie
+            </button>
+            <button type="button" class="type-option" data-type="music">
+                <i class="fas fa-music"></i> Música
+            </button>
+        </div>
+        
+        <form method="POST" class="add-item-form" id="item-form">
+            <input type="hidden" name="item_type" id="item_type" value="book">
+            
+            <!-- Campos comunes -->
+            <div class="form-group">
+                <label for="title">Título</label>
+                <input type="text" id="title" name="title" placeholder="Título del elemento" required>
+            </div>
+            
+            <div class="form-group" id="creator-group">
+                <label for="creator" id="creator-label">Autor</label>
+                <input type="text" id="creator" name="creator" placeholder="Autor del libro">
+            </div>
+            
+            <div class="form-group">
+                <label for="tags">Etiquetas (género)</label>
+                <input type="text" id="tags" name="tags" placeholder="#fantasía, #romance, #aventura">
+                <small>Separar por comas</small>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="year">Año</label>
+                    <input type="number" id="year" name="year" min="1900" max="2024" placeholder="2023">
+                </div>
+                
+                <div class="form-group">
+                    <label for="rating">Valoración</label>
+                    <select id="rating" name="rating">
+                        <option value="">Seleccionar</option>
+                        <option value="1">1 ★</option>
+                        <option value="2">2 ★★</option>
+                        <option value="3">3 ★★★</option>
+                        <option value="4">4 ★★★★</option>
+                        <option value="5">5 ★★★★★</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Campos específicos -->
+            <div class="form-group" id="seasons-group" style="display: none;">
+                <label for="seasons">Temporadas</label>
+                <input type="number" id="seasons" name="seasons" min="1" placeholder="Número de temporadas">
+            </div>
+            
+            <div class="form-group">
+                <label for="status">Estado</label>
+                <select id="status" name="status">
+                    <option value="">Seleccionar estado</option>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="iniciado">Iniciado</option>
+                    <option value="terminado">Terminado</option>
+                    <option value="abandonado">Abandonado</option>
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{{ url_for('library.dashboard') }}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Añadir</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const typeOptions = document.querySelectorAll('.type-option');
+    const itemTypeInput = document.getElementById('item_type');
+    const creatorGroup = document.getElementById('creator-group');
+    const creatorLabel = document.getElementById('creator-label');
+    const creatorInput = document.getElementById('creator');
+    const seasonsGroup = document.getElementById('seasons-group');
+    
+    // Mapeo de tipos a etiquetas y placeholders
+    const typeConfig = {
+        'book': { label: 'Autor', placeholder: 'Autor del libro' },
+        'movie': { label: 'Director', placeholder: 'Director de la película' },
+        'series': { label: 'Creador', placeholder: 'Creador de la serie' },
+        'music': { label: 'Artista', placeholder: 'Artista o banda' }
+    };
+    
+    // Manejar clic en opciones de tipo
+    typeOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            // Remover clase activa de todas las opciones
+            typeOptions.forEach(opt => opt.classList.remove('active'));
+            
+            // Agregar clase activa a la opción seleccionada
+            this.classList.add('active');
+            
+            // Obtener el tipo seleccionado
+            const selectedType = this.getAttribute('data-type');
+            
+            // Actualizar campo oculto
+            itemTypeInput.value = selectedType;
+            
+            // Actualizar etiqueta y placeholder del campo "creador"
+            const config = typeConfig[selectedType];
+            creatorLabel.textContent = config.label;
+            creatorInput.placeholder = config.placeholder;
+            
+            // Mostrar/ocultar campo de temporadas
+            if (selectedType === 'series') {
+                seasonsGroup.style.display = 'block';
+                document.getElementById('seasons').required = true;
+            } else {
+                seasonsGroup.style.display = 'none';
+                document.getElementById('seasons').required = false;
+            }
+        });
+    });
+    
+    // Configurar etiquetas con autocompletado
+    const tagsInput = document.getElementById('tags');
+    const tagSuggestions = [
+        '#fantasía', '#romance', '#aventura', '#ciencia-ficción', '#terror',
+        '#misterio', '#histórico', '#biografía', '#autoayuda', '#drama',
+        '#comedia', '#acción', '#thriller', '#documental', '#animación',
+        '#musical', '#rock', '#pop', '#jazz', '#clásica', '#indie'
+    ];
+    
+    tagsInput.addEventListener('input', function() {
+        // Podrías implementar autocompletado aquí
+    });
+});
+</script>
+{% endblock %}

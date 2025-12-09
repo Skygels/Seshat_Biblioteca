@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="sidebar">
+        <div class="user-info">
+            <h3><i class="fas fa-user-circle"></i> {{ current_user.username }}</h3>
+            <p>{{ current_user.email }}</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('library.dashboard') }}" class="nav-item">
+                <i class="fas fa-th-large"></i> Biblioteca
+            </a>
+            <a href="{{ url_for('library.category_view', category='books') }}" class="nav-item {% if category == 'Books' %}active{% endif %}">
+                <i class="fas fa-book"></i> Libros <span class="count">{{ items|length if category == 'Books' else '' }}</span>
+            </a>
+            <a href="{{ url_for('library.category_view', category='movies') }}" class="nav-item {% if category == 'Movies' %}active{% endif %}">
+                <i class="fas fa-film"></i> Películas <span class="count">{{ items|length if category == 'Movies' else '' }}</span>
+            </a>
+            <a href="{{ url_for('library.category_view', category='series') }}" class="nav-item {% if category == 'Series' %}active{% endif %}">
+                <i class="fas fa-tv"></i> Series <span class="count">{{ items|length if category == 'Series' else '' }}</span>
+            </a>
+            <a href="{{ url_for('library.category_view', category='music') }}" class="nav-item {% if category == 'Music' %}active{% endif %}">
+                <i class="fas fa-music"></i> Música <span class="count">{{ items|length if category == 'Music' else '' }}</span>
+            </a>
+        </nav>
+        
+        <div class="add-item-btn">
+            <a href="{{ url_for('library.add_item') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Añadir Elemento
+            </a>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="content-header">
+            <h1>
+                {% if category == 'Books' %}
+                    <i class="fas fa-book"></i>
+                {% elif category == 'Movies' %}
+                    <i class="fas fa-film"></i>
+                {% elif category == 'Series' %}
+                    <i class="fas fa-tv"></i>
+                {% elif category == 'Music' %}
+                    <i class="fas fa-music"></i>
+                {% endif %}
+                {{ category }}
+            </h1>
+            <p>
+                {% if category == 'Books' %}
+                    Tu colección personal de libros
+                {% elif category == 'Movies' %}
+                    Todas tus películas favoritas
+                {% elif category == 'Series' %}
+                    Las series que estás viendo
+                {% elif category == 'Music' %}
+                    Tu colección musical
+                {% endif %}
+            </p>
+        </div>
+        
+        <div class="category-controls">
+            <div class="search-box">
+                <input type="text" id="search-items" placeholder="Buscar en {{ category|lower }}...">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="filter-sort">
+                <select id="sort-items">
+                    <option value="date-added">Más recientes primero</option>
+                    <option value="title">Orden alfabético</option>
+                    <option value="year">Por año</option>
+                    <option value="rating">Mejor valorados</option>
+                </select>
+                
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">Todos</button>
+                    <button class="filter-btn" data-filter="terminado">Terminados</button>
+                    <button class="filter-btn" data-filter="iniciado">En progreso</button>
+                    <button class="filter-btn" data-filter="pendiente">Pendientes</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="category-stats">
+            <div class="stat-card">
+                <h3>Total {{ category|lower }}</h3>
+                <p class="stat-number">{{ items|length }}</p>
+            </div>
+            
+            {% if items %}
+            <div class="stat-card">
+                <h3>Terminados</h3>
+                <p class="stat-number">{{ items|selectattr('status', 'equalto', 'terminado')|list|length }}</p>
+            </div>
+            
+            <div class="stat-card">
+                <h3>En progreso</h3>
+                <p class="stat-number">{{ items|selectattr('status', 'equalto', 'iniciado')|list|length }}</p>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Promedio rating</h3>
+                <p class="stat-number">
+                    {% set ratings = items|selectattr('rating')|map(attribute='rating')|list %}
+                    {% if ratings %}
+                        {{ (ratings|sum / ratings|length)|round(1) }}
+                    {% else %}
+                        0
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="library-items">
+            {% if items %}
+                <div class="items-grid">
+                    {% for item in items %}
+                    <div class="item-card {{ item.item_type }}" data-date-added="{{ item.created_at }}">
+                        <div class="item-header">
+                            <span class="item-type">{{ item.item_type|capitalize }}</span>
+                            <div class="item-actions">
+                                <button class="btn-icon edit-item" data-item-id="{{ item.id }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form method="POST" action="{{ url_for('library.delete_item', item_id=item.id) }}" 
+                                      onsubmit="return confirm('¿Eliminar este elemento?');" style="display: inline;">
+                                    <button type="submit" class="btn-icon"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <h3 class="item-title">{{ item.title }}</h3>
+                        
+                        {% if item.creator %}
+                        <p class="item-creator">
+                            <i class="fas fa-user"></i> {{ item.creator }}
+                        </p>
+                        {% endif %}
+                        
+                        <div class="item-details">
+                            {% if item.year %}
+                            <span class="detail year">{{ item.year }}</span>
+                            {% endif %}
+                            
+                            {% if item.rating %}
+                            <span class="detail rating" data-value="{{ item.rating }}">
+                                <i class="fas fa-star"></i> 
+                                {% for i in range(5) %}
+                                    {% if i < item.rating %}
+                                        <i class="fas fa-star filled"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            {% endif %}
+                            
+                            {% if item.status %}
+                            <span class="detail status-indicator status-{{ item.status }}">
+                                <i class="fas fa-circle"></i> {{ item.status|capitalize }}
+                            </span>
+                            {% endif %}
+                            
+                            {% if item.seasons and item.item_type == 'series' %}
+                            <span class="detail">
+                                <i class="fas fa-layer-group"></i> {{ item.seasons }} temporada{{ 's' if item.seasons > 1 else '' }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if item.tags %}
+                        <div class="item-tags">
+                            {% for tag in item.get_tags_list() %}
+                            <span class="tag">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="item-date">
+                            <small>Agregado el {{ item.created_at.strftime('%d/%m/%Y') }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    {% if category == 'Books' %}
+                        <i class="fas fa-book fa-3x"></i>
+                        <h3>No tienes libros en tu biblioteca</h3>
+                        <p>Comienza agregando tu primer libro</p>
+                    {% elif category == 'Movies' %}
+                        <i class="fas fa-film fa-3x"></i>
+                        <h3>No tienes películas en tu biblioteca</h3>
+                        <p>Agrega tus películas favoritas</p>
+                    {% elif category == 'Series' %}
+                        <i class="fas fa-tv fa-3x"></i>
+                        <h3>No tienes series en tu biblioteca</h3>
+                        <p>Registra las series que estás viendo</p>
+                    {% elif category == 'Music' %}
+                        <i class="fas fa-music fa-3x"></i>
+                        <h3>No tienes música en tu biblioteca</h3>
+                        <p>Añade tu colección musical</p>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('library.add_item') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Añadir {{ category|singularize }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/library.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Configurar filtros para esta categoría
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const searchInput = document.querySelector('#search-items');
+    const sortSelect = document.querySelector('#sort-items');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const filter = this.getAttribute('data-filter');
+            
+            // Aplicar filtro
+            const items = document.querySelectorAll('.item-card');
+            items.forEach(item => {
+                if (filter === 'all') {
+                    item.style.display = 'block';
+                } else {
+                    const statusElement = item.querySelector('.status-indicator');
+                    if (statusElement && statusElement.textContent.toLowerCase().includes(filter)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                }
+            });
+            
+            // Actualizar botón activo
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+    
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const items = document.querySelectorAll('.item-card');
+            
+            items.forEach(item => {
+                const title = item.querySelector('.item-title').textContent.toLowerCase();
+                const creator = item.querySelector('.item-creator')?.textContent.toLowerCase() || '';
+                const tags = item.querySelector('.item-tags')?.textContent.toLowerCase() || '';
+                
+                if (title.includes(searchTerm) || 
+                    creator.includes(searchTerm) || 
+                    tags.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    }
+    
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function() {
+            const sortBy = this.value;
+            const container = document.querySelector('.items-grid');
+            const items = Array.from(container.querySelectorAll('.item-card'));
+            
+            items.sort((a, b) => {
+                let aValue, bValue;
+                
+                switch(sortBy) {
+                    case 'title':
+                        aValue = a.querySelector('.item-title').textContent.toLowerCase();
+                        bValue = b.querySelector('.item-title').textContent.toLowerCase();
+                        return aValue.localeCompare(bValue);
+                        
+                    case 'year':
+                        aValue = parseInt(a.querySelector('.year')?.textContent || '0');
+                        bValue = parseInt(b.querySelector('.year')?.textContent || '0');
+                        return bValue - aValue;
+                        
+                    case 'rating':
+                        aValue = parseInt(a.querySelector('.rating')?.getAttribute('data-value') || '0');
+                        bValue = parseInt(b.querySelector('.rating')?.getAttribute('data-value') || '0');
+                        return bValue - aValue;
+                        
+                    case 'date-added':
+                        aValue = new Date(a.getAttribute('data-date-added') || 0);
+                        bValue = new Date(b.getAttribute('data-date-added') || 0);
+                        return bValue - aValue;
+                        
+                    default:
+                        return 0;
+                }
+            });
+            
+            // Reordenar elementos
+            items.forEach(item => container.appendChild(item));
+        });
+    }
+});
+</script>
+{% endblock %}
