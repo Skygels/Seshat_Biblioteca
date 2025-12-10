@@ -124,61 +124,43 @@ FLASK_DEBUG=1 python app.py
 ## 📁 Estructura del Proyecto
 
 ```
-mi_biblioteca_personal/
-├── app.py                 # Aplicación principal Flask
-├── config.py             # Configuraciones
-├── environment.yml       # Entorno Conda
-├── requirements.txt      # Dependencias pip
-├── init_db.py           # Inicialización de BD
-│
-├── src/                  # Código fuente modularizado
-│   ├── models/          # Modelos de datos
-│   │   ├── base.py      # Modelo base
-│   │   ├── libro.py     # Modelo libros
-│   │   ├── serie.py     # Modelo series
-│   │   ├── pelicula.py  # Modelo películas
-│   │   └── musica.py    # Modelo música
-│   │
-│   ├── services/        # Lógica de negocio
-│   │   ├── database_service.py
-│   │   ├── search_service.py
-│   │   ├── stats_service.py
-│   │   └── file_service.py
-│   │
-│   ├── routes/          # Controladores y rutas
-│   │   ├── main_routes.py
-│   │   ├── api_routes.py
-│   │   └── auth_routes.py
-│   │
-│   └── utils/           # Utilidades
-│       ├── validators.py
-│       ├── formatters.py
-│       └── constants.py
-│
-├── static/              # Archivos estáticos
+seshat/
+├── app.py
+├── requirements.txt
+├── environment.yml
+├── .gitignore
+├── static/
 │   ├── css/
-│   │   └── style.css
+│   │   ├── style.css
+│   │   └── auth.css
 │   ├── js/
-│   │   └── script.js
+│   │   ├── main.js
+│   │   └── library.js
 │   └── images/
-│
-├── templates/           # Templates Jinja2
+├── templates/
 │   ├── base.html
 │   ├── index.html
-│   ├── agregar.html
-│   ├── buscar.html
-│   ├── coleccion.html
-│   ├── estadisticas.html
-│   └── componentes/
-│       ├── navbar.html
-│       ├── footer.html
-│       └── tarjeta_elemento.html
-│
-└── tests/               # Pruebas unitarias
-    ├── test_models.py
-    ├── test_routes.py
-    └── test_services.py
-```
+│   ├── auth/
+│   │   ├── register.html
+│   │   └── login.html
+│   ├── library/
+│   │   ├── dashboard.html
+│   │   ├── add_item.html
+│   │   ├── edit_item.html
+│   │   ├── categories.html
+│   │   ├── search_results.html
+│   │   └── quick_view.html
+│   ├── partials/
+│   │   ├── header.html
+│   │   └── footer.html
+│   ├── 404.html
+│   └── 500.html
+└── modules/
+    ├── __init__.py
+    ├── auth.py
+    ├── database.py
+    ├── library.py
+    └── models.py
 
 ## 📸 Capturas de Pantalla
 
