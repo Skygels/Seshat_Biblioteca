@@ -64,7 +64,7 @@ Este proyecto fue desarrollado como parte del la materia de ProgramacioI-sis-112
 
 ## 🌐 Demo en Vivo
 
-**URL del sitio desplegado**: http://127.0.0.1:5000
+**URL del sitio desplegado**: (https://seshat-z8bf.onrender.com/auth/login?next=%2Flibrary%2Fdashboard)
 
 **Credenciales de prueba**:
 - Usuario: `aun no necesario`
